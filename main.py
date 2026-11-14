@@ -8,15 +8,19 @@ from fishing_data import (
     fish_count,
     fish_by_number,
     fish_price,
+    prices,
+    FISH,
+    caught,
+    add_catch,
+    total_price,
+    expensive_fish,
+    fish_upper,
 )
 
-
-# Виды приманок
 WORM = "червяк"
 LURE = "блесна"
 FLY = "мушка"
 
-# Игровое состояние
 money = 50
 current_water = None
 last_fish = None
@@ -28,7 +32,6 @@ fly_count = 0
 
 
 def add_random_bait():
-    """Добавляет одну случайную приманку в запас."""
     global worm_count, lure_count, fly_count
 
     bait_number = random.randint(1, 3)
@@ -45,25 +48,23 @@ def add_random_bait():
 
 
 def initialize_baits():
-    """Выдаёт игроку пять случайных приманок в начале игры."""
-    for _ in range(5):
+    for baits in range(5):
         add_random_bait()
 
 
 def show_help():
-    """Показывает команды и доступные приманки."""
     print("\nКоманды:")
     print("  озеро / река / море — выбрать или сменить водоём")
     print("  ловить — начать рыбалку")
     print("  статус — показать состояние игрока")
     print("  продать — продать последнюю пойманную рыбу")
+    print("  цены — показать цены на рыбу")
     print("  помощь — показать команды")
     print("  выход — завершить игру")
     print(f"Приманки: {WORM}, {LURE}, {FLY}")
 
 
 def status():
-    """Показывает монеты, количество приманок и последнюю пойманную рыбу."""
     total_baits = worm_count + lure_count + fly_count
 
     print("\n--- Статус ---")
@@ -85,9 +86,21 @@ def status():
     else:
         print(f"Последняя пойманная рыба: {last_fish} (уже продана)")
 
+    if caught:
+        print(f"Пойманные виды: {', '.join(sorted(caught))}")
+        print(f"Общая стоимость улова: {total_price(caught, prices)} монет")
+    else:
+        print("Пойманные виды: пока никого")
+
+
+def show_prices():
+    print("\n--- Цены на рыбу ---")
+    for f in FISH:
+        print(f"  {f}: {prices[f]} монет")
+    print("Дорогие рыбы (дороже 80):", ", ".join(expensive_fish(prices, 80)))
+
 
 def use_bait(bait):
-    """Проверяет наличие приманки и расходует одну штуку."""
     global worm_count, lure_count, fly_count
 
     if bait == WORM and worm_count > 0:
@@ -104,7 +117,6 @@ def use_bait(bait):
 
 
 def random_catch():
-    """Случайно выбирает рыбу для текущего водоёма."""
     if current_water is None:
         return None
 
@@ -113,7 +125,6 @@ def random_catch():
 
 
 def cast(bait):
-    """Расходует приманку и разыгрывает случайное событие."""
     global last_fish, fish_available_for_sale
 
     if current_water is None:
@@ -143,17 +154,18 @@ def cast(bait):
         print("Хороший клёв!")
         last_fish = random_catch()
         fish_available_for_sale = True
+        add_catch(caught, last_fish)
         print(f"Вы поймали рыбу: {last_fish}.")
     elif event <= 75:
         last_fish = random_catch()
         fish_available_for_sale = True
+        add_catch(caught, last_fish)
         print(f"Вы поймали рыбу: {last_fish}.")
     else:
         print("Сегодня рыба не клюёт.")
 
 
 def sell(fish, current_money):
-    """Продаёт последнюю пойманную рыбу и возвращает обновлённую сумму."""
     global fish_available_for_sale
     if fish is None or not fish_available_for_sale:
         print("Рыбы для продажи нет.")
@@ -177,9 +189,9 @@ def sell(fish, current_money):
 def main():
     global money, current_water
 
-    # Фиксированное начальное значение для воспроизводимости случайных событий.
     random.seed(42)
 
+    caught.clear()
     initialize_baits()
 
     print("Добро пожаловать на рыбалку!")
@@ -211,6 +223,9 @@ def main():
         elif command == "продать":
             money = sell(last_fish, money)
 
+        elif command == "цены":
+            show_prices()
+
         elif command == "помощь":
             show_help()
 
@@ -224,5 +239,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-
 

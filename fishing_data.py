@@ -16,14 +16,31 @@ COD = "треска"
 MACKEREL = "скумбрия"
 FLOUNDER = "камбала"
 
+# Список всех рыб
+FISH = [CARP, PIKE, PERCH, TROUT, GRAYLING, BREAM, COD, MACKEREL, FLOUNDER]
+
+# Словарь цен на рыбу
+prices = {
+    CARP: 60,
+    PIKE: 90,
+    PERCH: 50,
+    TROUT: 100,
+    GRAYLING: 85,
+    BREAM: 55,
+    COD: 95,
+    MACKEREL: 70,
+    FLOUNDER: 80,
+}
+
+# Множество пойманной рыбы
+caught = set()
+
 
 def is_water(water):
-    """Проверяет, существует ли такой водоём."""
     return water == LAKE or water == RIVER or water == SEA
 
 
 def fish_count(water):
-    """Возвращает количество видов рыб в выбранном водоёме."""
     if water == LAKE:
         return 3
     elif water == RIVER:
@@ -34,7 +51,6 @@ def fish_count(water):
 
 
 def fish_by_number(water, number):
-    """Возвращает рыбу по номеру для выбранного водоёма."""
     if water == LAKE:
         if number == 1:
             return CARP
@@ -63,26 +79,33 @@ def fish_by_number(water, number):
 
 
 def fish_price(fish):
-    """Возвращает цену рыбы в монетах."""
-    if fish == CARP:
-        return 12
-    elif fish == PIKE:
-        return 18
-    elif fish == PERCH:
-        return 8
+    """Цена рыбы берётся из словаря prices."""
+    return prices.get(fish, 0)
 
-    elif fish == TROUT:
-        return 20
-    elif fish == GRAYLING:
-        return 16
-    elif fish == BREAM:
-        return 10
 
-    elif fish == COD:
-        return 22
-    elif fish == MACKEREL:
-        return 14
-    elif fish == FLOUNDER:
-        return 17
+def expensive_fish(prices, threshold=80):
+    """Возвращает список рыб, цена которых выше заданного порога."""
+    return [f for f, p in prices.items() if p > threshold]
 
-    return 0
+
+def add_catch(catch, f):
+    """Добавляет рыбу в множество пойманной рыбы."""
+    catch.add(f)
+    return catch
+
+
+def total_price(catch, prices):
+    """Суммарная стоимость всех пойманных видов рыб."""
+    return sum(prices.get(f, 0) for f in catch)
+
+
+def fish_upper(fish_list=None):
+    """Возвращает список названий рыб в верхнем регистре."""
+    if fish_list is None:
+        fish_list = FISH
+    return [f.upper() for f in fish_list]
+
+
+def fishes_over_80():
+    """Генератор-пример: рыбы дороже 80 монет."""
+    return [f for f, p in prices.items() if p > 80]
